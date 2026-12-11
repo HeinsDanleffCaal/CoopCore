@@ -1,0 +1,65 @@
+﻿@model IEnumerable<CoopCore.Web.Models.Asociado>
+@{
+    ViewData["Title"] = "Asociados";
+    var puedeRegistrar = User.IsInRole("Administrador") || User.IsInRole("Cajero");
+}
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+    <h2 class="mb-0">Asociados</h2>
+    @if (puedeRegistrar)
+    {
+        <a asp-action="Crear" class="btn btn-primary">+ Nuevo asociado</a>
+    }
+</div>
+
+@if (TempData["Ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input name="buscar" value="@ViewData["Buscar"]" class="form-control"
+               placeholder="Buscar por DPI, código (ASO-000001) o nombre" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Código</th>
+            <th>DPI</th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Agencia</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7" class="text-center text-muted">No se encontraron asociados.</td></tr>
+        }
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.CodigoAsociado</td>
+                <td>@a.DPI</td>
+                <td>@a.NombreCompleto</td>
+                <td>@a.Telefono</td>
+                <td>@a.Agencia</td>
+                <td>
+                    <span class="badge @(a.Estado == "ACTIVO" ? "bg-success" : "bg-secondary")">@a.Estado</span>
+                </td>
+                <td class="text-end">
+                    <a asp-action="Detalle" asp-route-id="@a.AsociadoId" class="btn btn-sm btn-outline-primary">Ver</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

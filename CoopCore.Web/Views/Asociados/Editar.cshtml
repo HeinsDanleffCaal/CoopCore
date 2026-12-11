@@ -1,0 +1,30 @@
+﻿@model CoopCore.Web.Models.Asociado
+@{
+    ViewData["Title"] = "Editar asociado";
+}
+
+<h2 class="mt-3 mb-3">Editar asociado <small class="text-muted">@Model.CodigoAsociado</small></h2>
+
+<form asp-action="Editar" method="post">
+    <input type="hidden" asp-for="AsociadoId" />
+    <partial name="_Form" model="Model" />
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-4">
+            <label asp-for="Estado" class="form-label"></label>
+            <select asp-for="Estado" class="form-select">
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="INACTIVO">INACTIVO</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a asp-action="Detalle" asp-route-id="@Model.AsociadoId" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

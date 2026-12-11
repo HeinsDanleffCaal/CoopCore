@@ -1,0 +1,50 @@
+﻿@model CoopCore.Web.Models.Asociado
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="DPI" class="form-label"></label>
+        <input asp-for="DPI" class="form-control" maxlength="13" inputmode="numeric" />
+        <span asp-validation-for="DPI" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Nombres" class="form-label"></label>
+        <input asp-for="Nombres" class="form-control" />
+        <span asp-validation-for="Nombres" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Apellidos" class="form-label"></label>
+        <input asp-for="Apellidos" class="form-control" />
+        <span asp-validation-for="Apellidos" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="FechaNacimiento" class="form-label"></label>
+        <input asp-for="FechaNacimiento" class="form-control" />
+        <span asp-validation-for="FechaNacimiento" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Telefono" class="form-label"></label>
+        <input asp-for="Telefono" class="form-control" maxlength="8" inputmode="numeric" />
+        <span asp-validation-for="Telefono" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="IngresoMensual" class="form-label"></label>
+        <input asp-for="IngresoMensual" class="form-control" />
+        <span asp-validation-for="IngresoMensual" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="AgenciaId" class="form-label"></label>
+        <select asp-for="AgenciaId" asp-items="(SelectList)ViewBag.Agencias" class="form-select">
+            <option value="">-- Seleccione --</option>
+        </select>
+        <span asp-validation-for="AgenciaId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Direccion" class="form-label"></label>
+        <input asp-for="Direccion" class="form-control" />
+        <span asp-validation-for="Direccion" class="text-danger small"></span>
+    </div>
+</div>s

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<AsociadoRepository>();
 
 // Acceso a datos
 builder.Services.AddSingleton<DbConnectionFactory>();

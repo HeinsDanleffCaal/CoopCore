@@ -1,0 +1,18 @@
+﻿@model CoopCore.Web.Models.Asociado
+@{
+    ViewData["Title"] = "Nuevo asociado";
+}
+
+<h2 class="mt-3 mb-3">Nuevo asociado</h2>
+
+<form asp-action="Crear" method="post">
+    <partial name="_Form" model="Model" />
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
