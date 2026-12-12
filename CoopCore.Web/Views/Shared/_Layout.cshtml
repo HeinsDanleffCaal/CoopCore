@@ -51,13 +51,7 @@
             @RenderBody()
         </main>
     </div>
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <span class="navbar-text me-3">@User.FindFirst("NombreCompleto")?.Value</span>
-        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
-        </form>
-    }
+    
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - CoopCore.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>

@@ -14,11 +14,13 @@ public class AsociadosController : Controller
 
     private readonly AsociadoRepository _asociados;
     private readonly UsuarioRepository _usuarios;
+    private readonly CuentaRepository _cuentas;
 
-    public AsociadosController(AsociadoRepository asociados, UsuarioRepository usuarios)
+    public AsociadosController(AsociadoRepository asociados, UsuarioRepository usuarios, CuentaRepository cuentas)
     {
         _asociados = asociados;
         _usuarios = usuarios;
+        _cuentas = cuentas;
     }
 
     public async Task<IActionResult> Index(string? buscar)
@@ -30,7 +32,11 @@ public class AsociadosController : Controller
     public async Task<IActionResult> Detalle(int id)
     {
         var asociado = await _asociados.ObtenerPorIdAsync(id);
-        return asociado is null ? NotFound() : View(asociado);
+
+        if (asociado is null) return NotFound();
+
+        ViewBag.Cuentas = await _cuentas.ListarPorAsociadoAsync(id);
+        return View(asociado);
     }
 
     [Authorize(Roles = RolesRegistro)]

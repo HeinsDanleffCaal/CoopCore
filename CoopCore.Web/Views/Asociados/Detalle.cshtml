@@ -4,11 +4,16 @@
     var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Cajero");
     var nacimiento = Model.FechaNacimiento!.Value;
     var edad = DateTime.Today.Year - nacimiento.Year - (nacimiento.Date > DateTime.Today.AddYears(-(DateTime.Today.Year - nacimiento.Year)) ? 1 : 0);
+    var cuentas = (IEnumerable<CoopCore.Web.Models.CuentaAhorro>)ViewBag.Cuentas;
 }
 
 @if (TempData["Ok"] is string ok)
 {
     <div class="alert alert-success mt-3">@ok</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger mt-3">@error</div>
 }
 
 <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
@@ -36,6 +41,40 @@
         </dl>
     </div>
 </div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h4 class="mb-0">Cuentas de ahorro</h4>
+    @if (puedeEditar && Model.Estado == "ACTIVO")
+    {
+        <a asp-controller="Cuentas" asp-action="Abrir" asp-route-asociadoId="@Model.AsociadoId"
+           class="btn btn-success btn-sm">+ Abrir cuenta</a>
+    }
+</div>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr><th>Número</th><th>Tipo</th><th class="text-end">Saldo</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+        @if (!cuentas.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">El asociado no tiene cuentas.</td></tr>
+        }
+        @foreach (var c in cuentas)
+        {
+            <tr>
+                <td>@c.NumeroCuenta</td>
+                <td>@c.TipoCuenta</td>
+                <td class="text-end">Q @c.Saldo.ToString("N2")</td>
+                <td><span class="badge @(c.Estado == "ACTIVA" ? "bg-success" : "bg-secondary")">@c.Estado</span></td>
+                <td class="text-end">
+                    <a asp-controller="Cuentas" asp-action="Detalle" asp-route-id="@c.CuentaId"
+                       class="btn btn-sm btn-outline-primary">Ver</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
 
 <div class="mt-3">
     @if (puedeEditar)

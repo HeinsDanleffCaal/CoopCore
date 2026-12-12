@@ -1,0 +1,117 @@
+﻿@model CoopCore.Web.Models.CuentaAhorro
+@{
+    ViewData["Title"] = Model.NumeroCuenta;
+    var movimientos = (IEnumerable<CoopCore.Web.Models.MovimientoCuenta>)ViewBag.Movimientos;
+    var esCaja = User.IsInRole("Administrador") || User.IsInRole("Cajero");
+}
+
+@if (TempData["Ok"] is string ok)
+{
+     <div class="alert alert-success mt-3">@ok</div>
+}
+@if (TempData["Error"] is string error)
+{
+     <div class="alert alert-danger mt-3">@error</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+    <div>
+        <h2 class="mb-0">Cuenta @Model.NumeroCuenta</h2>
+        <a asp-controller="Asociados" asp-action="Detalle" asp-route-id="@Model.AsociadoId" class="text-decoration-none">
+            @Model.Asociado (@Model.CodigoAsociado)
+        </a>
+    </div>
+    <span class="badge fs-6 @(Model.Estado == "ACTIVA" ? "bg-success" : "bg-secondary")">@Model.Estado</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary h-100">
+            <div class="card-body">
+                <div class="text-muted small">Saldo disponible</div>
+                <div class="fs-2 fw-bold text-primary">Q @Model.Saldo.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tipo de cuenta</div>
+                <div class="fs-5">@Model.TipoCuenta</div>
+                <div class="text-muted small">Tasa: @Model.TasaInteres.ToString("0.##")% anual</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Fecha de apertura</div>
+                <div class="fs-5">@Model.FechaApertura.ToString("dd/MM/yyyy")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (esCaja && Model.Estado == "ACTIVA")
+{
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Registrar operación de caja</div>
+        <div class="card-body">
+            <form asp-action="Movimiento" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="CuentaId" value="@Model.CuentaId" />
+                <div class="col-md-3">
+                    <label class="form-label">Operación</label>
+                    <select name="Tipo" class="form-select">
+                        <option value="DEPOSITO">Depósito</option>
+                        <option value="RETIRO">Retiro</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Monto (Q)</label>
+                    <input name="Monto" type="number" step="0.01" min="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Descripción (opcional)</label>
+                    <input name="Descripcion" maxlength="200" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<h4>Últimos movimientos</h4>
+<table class="table table-sm table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Fecha</th>
+            <th>Operación</th>
+            <th class="text-end">Monto</th>
+            <th class="text-end">Saldo</th>
+            <th>Usuario</th>
+            <th>Descripción</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!movimientos.Any())
+        {
+            <tr><td colspan="6" class="text-center text-muted">Sin movimientos.</td></tr>
+        }
+        @foreach (var m in movimientos)
+        {
+            var esRetiro = m.Tipo == "RETIRO";
+            <tr>
+                <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td><span class="badge @(esRetiro ? "bg-danger" : "bg-success")">@m.Tipo</span></td>
+                <td class="text-end @(esRetiro ? "text-danger" : "text-success")">
+                    @(esRetiro ? "-" : "+") Q @m.Monto.ToString("N2")
+                </td>
+                <td class="text-end">Q @m.SaldoNuevo.ToString("N2")</td>
+                <td>@m.Usuario</td>
+                <td>@m.Descripcion</td>
+            </tr>
+        }
+    </tbody>
+</table>
