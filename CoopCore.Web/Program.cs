@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<AsociadoRepository>();
 builder.Services.AddScoped<CuentaRepository>();
+builder.Services.AddScoped<CreditoRepository>();
 
 // Acceso a datos
 builder.Services.AddSingleton<DbConnectionFactory>();
