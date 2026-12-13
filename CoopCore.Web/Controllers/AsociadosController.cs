@@ -15,12 +15,14 @@ public class AsociadosController : Controller
     private readonly AsociadoRepository _asociados;
     private readonly UsuarioRepository _usuarios;
     private readonly CuentaRepository _cuentas;
+    private readonly CreditoRepository _creditos;
 
-    public AsociadosController(AsociadoRepository asociados, UsuarioRepository usuarios, CuentaRepository cuentas)
+    public AsociadosController(AsociadoRepository asociados, UsuarioRepository usuarios, CuentaRepository cuentas, CreditoRepository creditos)
     {
         _asociados = asociados;
         _usuarios = usuarios;
         _cuentas = cuentas;
+        _creditos = creditos;
     }
 
     public async Task<IActionResult> Index(string? buscar)
@@ -36,6 +38,7 @@ public class AsociadosController : Controller
         if (asociado is null) return NotFound();
 
         ViewBag.Cuentas = await _cuentas.ListarPorAsociadoAsync(id);
+        ViewBag.Creditos = await _creditos.ListarPorAsociadoAsync(id);
         return View(asociado);
     }
 

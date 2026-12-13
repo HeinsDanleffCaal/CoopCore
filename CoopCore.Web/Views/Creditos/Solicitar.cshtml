@@ -1,0 +1,51 @@
+﻿@model CoopCore.Web.Models.SolicitudCreditoViewModel
+@{
+    ViewData["Title"] = "Solicitar crédito";
+}
+
+<h2 class="mt-3">Solicitud de crédito</h2>
+
+<div class="alert alert-light border mb-3">
+    Asociado: <strong>@Model.Asociado</strong> ·
+    Ingreso mensual: <strong>Q @Model.IngresoMensual.ToString("N2")</strong> ·
+    Cuota máxima permitida (@CoopCore.Web.Models.ReglasCredito.RelacionCuotaIngresoMaxima.ToString("0")% del ingreso):
+    <strong>Q @Model.CuotaMaxima.ToString("N2")</strong>
+</div>
+
+<form asp-action="Solicitar" method="post" class="col-lg-6">
+    <input type="hidden" asp-for="AsociadoId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="TipoCreditoId" class="form-label"></label>
+        <select asp-for="TipoCreditoId" asp-items="(SelectList)ViewBag.Tipos" class="form-select">
+            <option value="">-- Seleccione --</option>
+        </select>
+        <span asp-validation-for="TipoCreditoId" class="text-danger small"></span>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="Monto" class="form-label"></label>
+            <input asp-for="Monto" class="form-control" step="0.01" />
+            <span asp-validation-for="Monto" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="PlazoMeses" class="form-label"></label>
+            <input asp-for="PlazoMeses" class="form-control" />
+            <span asp-validation-for="PlazoMeses" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Destino" class="form-label"></label>
+        <input asp-for="Destino" class="form-control" placeholder="Ej.: compra de insumos agrícolas" />
+        <span asp-validation-for="Destino" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-warning">Registrar solicitud</button>
+    <a asp-controller="Asociados" asp-action="Detalle" asp-route-id="@Model.AsociadoId" class="btn btn-secondary">Cancelar</a>
+    <a asp-action="Simulador" target="_blank" class="btn btn-link">Abrir simulador</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

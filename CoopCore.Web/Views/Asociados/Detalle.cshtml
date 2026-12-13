@@ -5,6 +5,8 @@
     var nacimiento = Model.FechaNacimiento!.Value;
     var edad = DateTime.Today.Year - nacimiento.Year - (nacimiento.Date > DateTime.Today.AddYears(-(DateTime.Today.Year - nacimiento.Year)) ? 1 : 0);
     var cuentas = (IEnumerable<CoopCore.Web.Models.CuentaAhorro>)ViewBag.Cuentas;
+    var creditos = ViewBag.Creditos as IEnumerable<CoopCore.Web.Models.Credito> ?? Enumerable.Empty<CoopCore.Web.Models.Credito>();
+    var puedeSolicitar = User.IsInRole("Administrador") || User.IsInRole("AsesorCreditos");
 }
 
 @if (TempData["Ok"] is string ok)
@@ -69,6 +71,50 @@
                 <td><span class="badge @(c.Estado == "ACTIVA" ? "bg-success" : "bg-secondary")">@c.Estado</span></td>
                 <td class="text-end">
                     <a asp-controller="Cuentas" asp-action="Detalle" asp-route-id="@c.CuentaId"
+                       class="btn btn-sm btn-outline-primary">Ver</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h4 class="mb-0">Créditos</h4>
+    @if (puedeSolicitar && Model.Estado == "ACTIVO")
+    {
+        <a asp-controller="Creditos" asp-action="Solicitar" asp-route-asociadoId="@Model.AsociadoId"
+           class="btn btn-warning btn-sm">+ Solicitar crédito</a>
+    }
+</div>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Número</th>
+            <th>Tipo</th>
+            <th class="text-end">Monto</th>
+            <th class="text-end">Cuota</th>
+            <th class="text-end">Saldo capital</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!creditos.Any())
+        {
+            <tr><td colspan="7" class="text-center text-muted">El asociado no tiene créditos.</td></tr>
+        }
+        @foreach (var cr in creditos)
+        {
+            <tr>
+                <td>@cr.NumeroCredito</td>
+                <td>@cr.TipoCredito</td>
+                <td class="text-end">Q @cr.MontoSolicitado.ToString("N2")</td>
+                <td class="text-end">Q @(cr.CuotaMensual?.ToString("N2") ?? "—")</td>
+                <td class="text-end">Q @cr.SaldoCapital.ToString("N2")</td>
+                <td><span class="badge @cr.ColorEstado">@cr.Estado</span></td>
+                <td class="text-end">
+                    <a asp-controller="Creditos" asp-action="Detalle" asp-route-id="@cr.CreditoId"
                        class="btn btn-sm btn-outline-primary">Ver</a>
                 </td>
             </tr>
